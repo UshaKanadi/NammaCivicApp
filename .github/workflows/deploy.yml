@@ -21,10 +21,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -40,7 +40,6 @@ jobs:
           VITE_API_URL: https://nammacivic-backend.onrender.com/api
         run: npm run build
 
-      # GitHub Pages has no SPA routing: serve the app for refreshed deep links
       - name: Add SPA fallback
         run: cp frontend/dist/index.html frontend/dist/404.html
 
