@@ -36,6 +36,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/password", require("./routes/passwordRoutes"));
 
 // Home route
 app.get("/", (req, res) => {

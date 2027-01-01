@@ -45,7 +45,14 @@ function VerifyEmail() {
         }
       );
 
-      if (response.data.success) {
+      const { token, user } = response.data.data || {};
+
+      // Without SMS verification, email OTP completes the registration
+      if (token && user) {
+        localStorage.setItem("nammaCivicToken", token);
+        localStorage.setItem("nammaCivicUser", JSON.stringify(user));
+        navigate("/citizen/dashboard", { replace: true });
+      } else if (response.data.success) {
         navigate("/verify-sms", {
           state: {
             registrationId,

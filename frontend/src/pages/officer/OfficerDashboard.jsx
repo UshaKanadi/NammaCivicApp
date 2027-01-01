@@ -1,55 +1,121 @@
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
+import "../portal.css";
 
 function OfficerDashboard() {
   const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [notes, setNotes] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const response = await api.get("/dashboard/officer");
+      setData(response.data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load complaints.");
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const update = async (id, body) => {
+    setBusy(true);
+    setError("");
+    try {
+      await api.patch(`/complaints/${id}/status`, body);
+      await load();
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to update the complaint.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("nammaCivicToken");
     localStorage.removeItem("nammaCivicUser");
-
     navigate("/login");
   };
 
   return (
-    <div className="portal-page">
-      <header className="portal-header">
+    <div className="work work-page">
+      <header className="work-bar">
         <h2>NammaCivic – Officer Portal</h2>
-
-        <button onClick={handleLogout}>
-          Logout
-        </button>
+        <button onClick={handleLogout}>Logout</button>
       </header>
 
-      <main className="portal-content">
-        <h1>Department Officer Dashboard</h1>
+      {error && <p className="work-error">{error}</p>}
+      {!data && !error && <p>Loading…</p>}
 
-        <p>
-          Welcome to your NammaCivic officer workspace.
-        </p>
-
-        <div className="portal-grid">
-          <div className="portal-card">
-            <h3>Assigned Complaints</h3>
-            <p>View complaints assigned to your locality.</p>
+      {data && (
+        <>
+          <div className="work-grid">
+            {Object.entries(data.stats).map(([name, value]) => (
+              <div className="work-card" key={name}>
+                {name.replace(/([A-Z])/g, " $1").toUpperCase()}
+                <h2>{value}</h2>
+              </div>
+            ))}
           </div>
 
-          <div className="portal-card">
-            <h3>In Progress</h3>
-            <p>Manage complaints currently being addressed.</p>
-          </div>
+          {!data.complaints.length && <p>No complaints are assigned to you yet.</p>}
 
-          <div className="portal-card">
-            <h3>Resolved Complaints</h3>
-            <p>View complaints marked as resolved.</p>
-          </div>
+          {data.complaints.map((complaint) => (
+            <div className="work-card" key={complaint._id}>
+              <h3>{complaint.complaintId} · {complaint.title}</h3>
+              <p>{complaint.description}</p>
+              <p>
+                {complaint.status} · {complaint.priority} · {complaint.locality?.name} ·{" "}
+                {complaint.address}
+              </p>
+              <p>
+                {complaint.images?.map((image) => (
+                  <a href={image.url} target="_blank" rel="noreferrer" key={image.url}>
+                    <img src={image.url} alt="Complaint" width="110" />{" "}
+                  </a>
+                ))}
+              </p>
 
-          <div className="portal-card">
-            <h3>Complaint History</h3>
-            <p>Review your previous complaint work.</p>
-          </div>
-        </div>
-      </main>
-    </div>  
+              {complaint.status === "Assigned" && (
+                <button
+                  disabled={busy}
+                  onClick={() => update(complaint._id, { status: "In Progress" })}
+                >
+                  Start work
+                </button>
+              )}
+
+              {complaint.status === "In Progress" && (
+                <div className="work-bar">
+                  <textarea
+                    aria-label="Resolution description"
+                    placeholder="What was done to resolve it?"
+                    value={notes[complaint._id] || ""}
+                    onChange={(e) => setNotes({ ...notes, [complaint._id]: e.target.value })}
+                  />
+                  <button
+                    disabled={busy || !notes[complaint._id]?.trim()}
+                    onClick={() =>
+                      update(complaint._id, {
+                        status: "Resolved",
+                        resolutionDescription: notes[complaint._id],
+                      })
+                    }
+                  >
+                    Mark resolved
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </>
+      )}
+    </div>
   );
 }
 

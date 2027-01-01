@@ -12,6 +12,7 @@ function Login() {
     password: "",
   });
 
+  const [accountType, setAccountType] = useState("citizen");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -39,10 +40,17 @@ function Login() {
     try {
       setLoading(true);
 
-      const response = await api.post("/citizen-auth/login", {
-        identifier: formData.identifier.trim(),
-        password: formData.password,
-      });
+      const identifier = formData.identifier.trim();
+      const response =
+        accountType === "citizen"
+          ? await api.post("/citizen-auth/login", {
+              identifier,
+              password: formData.password,
+            })
+          : await api.post(`/auth/${accountType}/login`, {
+              email: identifier,
+              password: formData.password,
+            });
 
       const { token, user } = response.data.data;
 
@@ -53,8 +61,7 @@ function Login() {
       localStorage.setItem("nammaCivicToken", token);
       localStorage.setItem("nammaCivicUser", JSON.stringify(user));
 
-      // Temporary destination; dashboard will be implemented later.
-      navigate("/citizen/dashboard");
+      navigate("/dashboard");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -75,6 +82,23 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit}>
+          <div className="auth-form-group">
+            <label htmlFor="accountType">Login as</label>
+            <select
+              id="accountType"
+              value={accountType}
+              onChange={(e) => {
+                setAccountType(e.target.value);
+                setError("");
+              }}
+            >
+              <option value="citizen">Citizen</option>
+              <option value="officer">Officer</option>
+              <option value="admin">Admin</option>
+              <option value="super-admin">Super Admin</option>
+            </select>
+          </div>
+
           <div className="auth-form-group">
             <label htmlFor="identifier">Email or Mobile Number</label>
             <input
@@ -124,6 +148,10 @@ function Login() {
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
+
+        <p className="auth-footer-text">
+          <Link to="/forgot-password">Forgot password?</Link>
+        </p>
 
         <p className="auth-footer-text">
           Don't have an account?{" "}

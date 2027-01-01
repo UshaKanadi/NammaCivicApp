@@ -12,6 +12,7 @@ const {
     submitComplaint,
     getMyComplaints,
     getPublicComplaints,
+    getAllComplaints,
     getComplaintById,
     approveComplaint,
     rejectComplaint,
@@ -46,6 +47,13 @@ router.post(
 );
 
 // View own complaints
+router.get(
+    "/",
+    verifyToken,
+    authorizeRoles("admin", "super_admin"),
+    getAllComplaints
+);
+
 router.get(
     "/my",
     verifyToken,

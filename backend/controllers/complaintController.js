@@ -311,6 +311,20 @@ const getPublicComplaints = async (req, res) => {
 // Citizen must own it; staff access is controlled by routes.
 // --------------------------------------------------
 
+// Admin list of every complaint
+const getAllComplaints = async (req, res) => {
+    try {
+        const complaints = await Complaint.find()
+            .populate("locality", "name code city")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({ count: complaints.length, complaints });
+    } catch (error) {
+        console.error("Get all complaints error:", error);
+        return res.status(500).json({ message: "Unable to retrieve complaints." });
+    }
+};
+
 const getComplaintById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -1220,6 +1234,7 @@ module.exports = {
     submitComplaint,
     getMyComplaints,
     getPublicComplaints,
+    getAllComplaints,
     getComplaintById,
     approveComplaint,
     rejectComplaint,

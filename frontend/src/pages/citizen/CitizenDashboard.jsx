@@ -260,7 +260,7 @@ function CitizenDashboard() {
     try {
       await api.patch(
         `/complaints/${id}/confirm-resolution`,
-        { confirmation: true }
+        { confirmation: "Confirmed" }
       );
 
       setMessage(
@@ -810,9 +810,18 @@ function CitizenDashboard() {
                         </div>
                       )}
 
-                    {getComplaintStatus(selectedComplaint)
-                      .toLowerCase()
-                      .includes("resolved") && (
+                    {(getComplaintStatus(selectedComplaint) === "Closed" ||
+                selectedComplaint.citizenConfirmation?.status === "Confirmed") && (
+              <div className="dashboard-modal-actions">
+                <button type="button" className="dashboard-secondary-button"
+                  disabled={actionLoading} onClick={requestReopening}>
+                  Request Reopening
+                </button>
+              </div>
+            )}
+
+            {getComplaintStatus(selectedComplaint) === "Resolved" &&
+              (selectedComplaint.citizenConfirmation?.status || "Pending") === "Pending" && (
                       <div className="dashboard-modal-actions">
                         <button
                           type="button"

@@ -67,7 +67,7 @@ router.post("/create", async (req, res) => {
         const department = await Department.create({
             name: departmentName,
             code: departmentCode,
-            description: departmentDescription,
+            description: typeof description === "string" ? description.trim() : "",
             createdBy: req.user.id
         });
 

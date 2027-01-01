@@ -17,6 +17,8 @@ import './App.css';
 
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import AccountTools from './components/layout/AccountTools';
 import VerifyEmail from './pages/auth/VerifyEmail';
 import VerifySMS from './pages/auth/VerifySMS';
 
@@ -609,7 +611,9 @@ function App() {
   return (
     <BrowserRouter basename="/NammaCivic">
       
+      <AccountTools />
       <Routes>
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {/* LANDING PAGE */}
 

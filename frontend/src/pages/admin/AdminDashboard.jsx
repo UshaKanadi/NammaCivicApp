@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
 import AdminDepartmentLocalityManagement from "./AdminDepartmentLocalityManagement";
 import AdminComplaintManagement from "./AdminComplaintManagement";
+import AdminOfficerManagement from "./AdminOfficerManagement";
+import AdminReports from "./AdminReports";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Dashboard", icon: "⌂" },
@@ -338,54 +340,11 @@ function AdminDashboard() {
   />
 )}
 
-{(activeSection === "officers" ||
-  activeSection === "reports") && (
-  <section className="admin-panel admin-module-page">
-    <div className="admin-panel-heading">
-      <div>
-        <p className="admin-eyebrow">
-          ADMINISTRATION MODULE
-        </p>
-        
-        <h2>{SECTION_CONTENT[activeSection].title}</h2>
-
-                  <p>{SECTION_CONTENT[activeSection].description}</p>
-                </div>
-
-                <button
-                  type="button"
-                  className="admin-back-button"
-                  onClick={() => handleNavigation("overview")}
-                >
-                  ← Dashboard
-                </button>
-              </div>
-
-              <div className="admin-module-information">
-                <div className="admin-module-information-icon">
-                  {currentSection?.icon}
-                </div>
-
-                <h3>Module implementation</h3>
-
-                <p>
-                  This module will be connected to its backend APIs
-                  during implementation.
-                </p>
-              </div>
-
-              <h3 className="admin-task-heading">Module functions</h3>
-
-              <div className="admin-task-list">
-                {SECTION_CONTENT[activeSection].tasks.map((task, index) => (
-                  <div className="admin-task-item" key={task}>
-                    <span>{index + 1}</span>
-                    <p>{task}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+{activeSection === "officers" && (
+            <AdminOfficerManagement isSuperAdmin={isSuperAdmin} />
           )}
+
+          {activeSection === "reports" && <AdminReports />}
           {activeSection === "profile" && (
             <section className="admin-panel">
               <div className="admin-panel-heading">

@@ -28,6 +28,9 @@ const isDevelopmentOTPEnabled =
 // 1. CITIZEN REGISTRATION
 // ==================================================
 
+// No SMS provider is integrated yet. Set SMS_OTP_ENABLED=true only after adding one.
+const isSMSEnabled = () => process.env.SMS_OTP_ENABLED === "true";
+
 router.post("/register", async (req, res) => {
     try {
         const {
@@ -499,8 +502,9 @@ const verifyRegistrationOTP = async (req, res, channel) => {
         const smsVerified = allChallenges.some(
             item => item.channel === "sms" && item.isUsed
         );
+        const smsSatisfied = smsVerified || !isSMSEnabled();
 
-        if (!emailVerified || !smsVerified) {
+        if (!emailVerified || !smsSatisfied) {
             return res.status(200).json({
                 success: true,
                 message:
@@ -550,7 +554,7 @@ const verifyRegistrationOTP = async (req, res, channel) => {
                     claimedRegistration.preferredLanguage,
                 role: "citizen",
                 isEmailVerified: true,
-                isMobileVerified: true
+                isMobileVerified: smsVerified
             });
 
             // Generate JWT

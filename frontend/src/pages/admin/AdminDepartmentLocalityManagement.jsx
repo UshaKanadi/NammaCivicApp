@@ -62,8 +62,8 @@
 
         try {
         const [departmentResponse, localityResponse] = await Promise.all([
-            api.get("/departments"),
-            api.get("/localities"),
+            api.get("/departments?limit=100"),
+            api.get("/localities?limit=100"),
         ]);
 
         setDepartments(extractList(departmentResponse));
@@ -194,12 +194,12 @@
 
         try {
         if (editingItem) {
-            await api.put(`${basePath}/${getId(editingItem)}`, payload);
+            await api.patch(`${basePath}/${getId(editingItem)}`, payload);
             setSuccess(
             `${isDepartment ? "Department" : "Locality"} updated successfully.`
             );
         } else {
-            await api.post(basePath, payload);
+            await api.post(`${basePath}/create`, payload);
             setSuccess(
             `${isDepartment ? "Department" : "Locality"} created successfully.`
             );

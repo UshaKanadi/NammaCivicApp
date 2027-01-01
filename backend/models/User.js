@@ -52,6 +52,12 @@ const userSchema = new mongoose.Schema(
             required: true
         },
 
+        // Password reset code (see routes/passwordRoutes.js)
+        resetHash: String,
+        resetExpires: Date,
+        resetAttempts: Number,
+        resetSentAt: Date,
+
         isEmailVerified: {
             type: Boolean,
             default: false

@@ -41,6 +41,10 @@ jobs:
           VITE_API_URL: https://nammacivic-backend.onrender.com/api
         run: npm run build
 
+      # GitHub Pages has no SPA routing: serve the app for refreshed deep links
+      - name: Add SPA fallback
+        run: cp frontend/dist/index.html frontend/dist/404.html
+
       - name: Upload build
         uses: actions/upload-pages-artifact@v3
         with:

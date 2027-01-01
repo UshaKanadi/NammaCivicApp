@@ -65,7 +65,8 @@ router.post("/login", async (req, res) => {
         }
 
         // 5. Check both verifications
-        if (!user.isEmailVerified || !user.isMobileVerified) {
+        if (!user.isEmailVerified ||
+            (process.env.SMS_OTP_ENABLED === "true" && !user.isMobileVerified)) {
             return res.status(403).json({
                 success: false,
                 message: "Please complete email and mobile verification."

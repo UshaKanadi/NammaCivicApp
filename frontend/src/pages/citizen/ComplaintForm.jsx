@@ -52,7 +52,7 @@ function ComplaintForm({ user, onSuccess, onCancel }) {
 
     const loadLocalities = async () => {
       try {
-        const response = await api.get("/localities");
+        const response = await api.get("/localities?status=active&limit=100");
         const data = extractData(response);
 
         const list = Array.isArray(data)
@@ -647,6 +647,7 @@ function ComplaintForm({ user, onSuccess, onCancel }) {
 
           {step < 4 ? (
             <button
+              key="next"
               type="button"
               className="complaint-next-button"
               onClick={goToNextStep}
@@ -659,6 +660,7 @@ function ComplaintForm({ user, onSuccess, onCancel }) {
             </button>
           ) : (
             <button
+              key="submit"
               type="submit"
               className="complaint-next-button"
               disabled={submitting}

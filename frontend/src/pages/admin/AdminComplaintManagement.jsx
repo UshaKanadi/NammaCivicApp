@@ -108,7 +108,7 @@
 
     const loadDepartments = useCallback(async () => {
         try {
-        const response = await api.get("/departments");
+        const response = await api.get("/departments?limit=100&status=active");
         const data = responseData(response);
 
         setDepartments(
@@ -603,7 +603,8 @@
                     )}
 
                     <div className="ac-actions">
-                    {complaintStatus(selected) === "Submitted" && (
+                    {complaintStatus(selected) === "Submitted" &&
+                    selected.publicationStatus === "Pending" && (
                         <>
                         <button
                             type="button"
@@ -629,8 +630,9 @@
                         </>
                     )}
 
-                    {["Under Review", "Approved"].includes(
-                        complaintStatus(selected)
+                    {selected.publicationStatus === "Approved" &&
+                    ["Submitted", "Under Review", "Assigned", "In Progress"].includes(
+                      complaintStatus(selected)
                     ) && (
                         <button
                         type="button"
@@ -646,7 +648,7 @@
                     )}
 
                     {complaintStatus(selected) === "Resolved" &&
-                        selected.citizenConfirmation?.confirmed === true && (
+                        selected.citizenConfirmation?.status === "Confirmed" && (
                         <button
                             type="button"
                             className="ac-primary"
