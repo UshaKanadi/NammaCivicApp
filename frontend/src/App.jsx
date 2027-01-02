@@ -594,7 +594,7 @@ function LandingPage() {
         </p>
 
         <span className="copyright">
-          © 2026 NammaCivic. All rights reserved.
+          © 2026 NammaCivicApp. All rights reserved.
         </span>
 
       </footer>
@@ -609,7 +609,7 @@ function LandingPage() {
 
 function App() {
   return (
-    <BrowserRouter basename="/NammaCivic">
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       
       <AccountTools />
       <Routes>
